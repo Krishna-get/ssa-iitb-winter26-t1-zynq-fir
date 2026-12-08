@@ -1,0 +1,36 @@
+# Generated Vivado / Vitis build artifacts (commit scripts/rebuild.tcl instead)
+build/
+*.xpr
+*.jou
+*.log
+*.str
+*.dmp
+*.xsa
+*.bit
+*.bin
+*.ltx
+*.hwdef
+*.bd
+*.bxml
+*.xci
+.Xil/
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.srcs/
+.metadata/
+_ide/
+
+# Vendor datasheets (link to them instead of committing PDFs)
+docs/*.pdf
+
+# Python / C build outputs
+__pycache__/
+*.pyc
+*.o
+*.exe
+*.out
+'@ | Set-Content -Encoding UTF8 .gitignore
