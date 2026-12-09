@@ -1,8 +1,8 @@
 # T-1: Zynq FIR Accelerator with a Vitis Driver
 
 ## Authors
-- Krishna Kukreja (IIT Bombay — Roll 24B3971)
-- Teammate Name (Add collaborator name)
+- Krishna Kukreja 
+- Priyanshu Gonnade
 
 ## Summary
 This project implements a 16-tap Q1.15 fixed-point FIR filter accelerator in the programmable logic of a Zynq-7000 SoC (`zc7z020clg484-1` on the Xilinx ZC702 board), controlled by the ARM Cortex-A9 processor over an AXI4-Lite register interface with 256-sample on-chip input and output buffers. We verify bit-exactness against C and Python golden models across 1,000 random blocks and report both compute-only speed-up and end-to-end speed-up including AXI4-Lite register data movement.
