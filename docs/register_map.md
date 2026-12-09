@@ -77,24 +77,49 @@
 - **Throughput & Latency:** 16 parallel DSP48E1 multipliers achieve **1 output sample per clock cycle** after a **2-cycle pipeline latency** (`N + 2` total PL cycles per block; `258` cycles = `2.58 us` at `100 MHz` for $N = 256$).
 - **Estimated ZC702 (`xc7z020clg484-1`) Resources:** `16` DSP48E1 slices (`7.3%` of 220), ~`850` FFs, and ~`1,100` LUTs / distributed RAM cells (`< 3%` of fabric).
 
-    AXI4-Lite Bus (32-bit @ 100 MHz)
-      |
-      +---> [ CTRL / LEN / STATUS / ID_VER ] ---> Control FSM (IDLE -> RUN, cycle_count)
-      +---> [ COEFF[0..15] (16x16b) ] ----------+
-      +---> [ DIN[0..255]  (256x16b) ] ---------+
-                                                |
-        +---------------------------------------+
-        v
-    [ 16-Tap Shift Register: x[n], x[n-1], ..., x[n-15] ]
-        |            |                   |
-       (*) h[0]     (*) h[1]     ...    (*) h[15]   <-- Stage 1: 16 Parallel DSP48E1 Multipliers (32-bit products)
-        |            |                   |
-        +------------+---------+---------+
-                               v
-                   [ Pipelined Adder Tree ]         <-- Stage 2: 4x4 partial sums -> 36-bit signed accumulator
-                               |
-                               v
-              [ Round (+16384 >>> 15) & Saturate ]  <-- Stage 3: Clamp to [-32768, 32767]
-                               |
-                               v
-                   [ DOUT[0..255] (256x16b) ] ------> AXI4-Lite Readback
+```text
+               +-----------------------+
+               |   AXI4-Lite Slave     |
+               |  (32-bit @ 100 MHz)   |
+               +---+-------+-------+---+
+                   |       |       |
+       +-----------+       |       +-----------+
+       v                   v                   v
++-------------+     +-------------+     +-------------+
+| CTRL / LEN  |     | COEFF[0..15]|     | DIN[0..255] |
+| STATUS / ID |     |  (16 x 16b) |     | (256 x 16b) |
++------+------+     +------+------+     +------+------+
+       |                   |                   |
+       v                   |                   v
++-------------+            |            +-------------+
+| Control FSM |---(ctrl)---|----------->| 16-Tap Shift|
+| IDLE -> RUN |            |            | Reg x[n-k]  |
++-------------+            |            +------+------+
+                           |                   |
+                           +---------+---------+
+                                     v
+                        +-------------------------+
+                        | Stage 1: 16x DSP48E1    |
+                        | p[k] = h[k] * x[n-k]    |
+                        +------------+------------+
+                                     | (16 x 32b)
+                                     v
+                        +-------------------------+
+                        | Stage 2: Pipelined Tree |
+                        | 4x4 Sums -> 36b Acc     |
+                        +------------+------------+
+                                     | (36b signed)
+                                     v
+                        +-------------------------+
+                        | Stage 3: Round & Clamp  |
+                        | (acc+16384)>>>15 -> Q15 |
+                        +------------+------------+
+                                     | (16b Q1.15)
+                                     v
+                        +-------------------------+
+                        |  DOUT[0..255] (256x16b) |
+                        +------------+------------+
+                                     |
+                                     v
+                           AXI4-Lite Readback
+```
