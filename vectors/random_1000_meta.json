@@ -1,0 +1,7 @@
+{
+  "num_blocks": 1000,
+  "block_len": 256,
+  "taps": 16,
+  "prng_seed": "0x20261208",
+  "expected_xor_checksum": "0xa9c4"
+}
