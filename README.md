@@ -46,3 +46,7 @@ This project implements a 16-tap Q1.15 fixed-point FIR filter accelerator in the
 ## Demo
 - Live demonstration on ZC702 (or recording link to be added prior to submission).
 
+
+## AI Use Statement
+
+AI tools were used as an assistant for understanding technical concepts, debugging tool-flow issues, and discussing possible implementation approaches. AI-generated suggestions are not treated as authoritative project results. Code, specifications, test vectors, register-map decisions, and reported results are reviewed and verified by the team against the project requirements, tool outputs, simulations, and relevant documentation before submission.
