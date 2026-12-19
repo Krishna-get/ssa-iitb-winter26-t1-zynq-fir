@@ -38,7 +38,48 @@ This project implements a 16-tap Q1.15 fixed-point FIR filter accelerator in the
 - `scripts/` — Python golden model, vector generator, plotter, and Vivado Tcl rebuild script
 - `results/` — Day-0 logs, simulation logs, Vivado reports, timing CSVs, and plots
 - `report/` — Final project report PDF (3 pages or fewer)
+## Week 0 — Toolchain & Zynq Bring-up
 
+Before starting the FIR accelerator, we completed a basic Zynq-7000 hardware/software bring-up to verify the Vivado and Vitis development flow.
+
+### Vivado Hardware Design
+
+A Zynq-7000 Processing System was connected to an AXI GPIO peripheral through AXI SmartConnect. An AXI Verification IP (AXI VIP) master was also connected for PL-side verification without requiring a physical ZC702 board.
+
+The AXI GPIO register space was mapped at `0x4120_0000`.
+
+![Week 0 Zynq AXI GPIO Block Design](docs/images/block%20diagram%20_verification.png)
+
+The design was validated, synthesized, implemented, and the bitstream was generated successfully.
+
+### Vitis / Software Check
+
+A standalone bare-metal application was built for `ps7_cortexa9_0` and executed using Zynq QEMU to verify Cortex-A9 software execution and UART output.
+
+The application produced:
+
+```text
+Hello World
+ZC702 AXI GPIO Reg0 = 0x00000000
+Successfully ran Hello World application
+```
+
+![Week 0 Vitis QEMU Result](docs/images/register_verification.jpeg)
+
+### AXI GPIO Verification
+
+The PL-side AXI GPIO interface was independently verified using AXI Verification IP in Vivado simulation.
+
+The AXI VIP master performed a read from `0x4120_0000` and returned:
+
+```text
+AXI GPIO Reg0 = 0x00000000
+AXI Response  = XIL_AXI_RESP_OKAY
+```
+
+![Week 0 AXI VIP Simulation](docs/images/register_verification_simulation.png)
+
+The `XIL_AXI_RESP_OKAY` response confirms that the AXI transaction completed successfully, with `0x00000000` observed from the GPIO register in simulation.
 ## Licence
 - **Code, RTL, scripts, and testbenches:** Apache License 2.0 (see `LICENSE`; every source file includes `SPDX-License-Identifier: Apache-2.0`).
 - **Report, specification, and figures:** Creative Commons Attribution 4.0 International (CC BY 4.0).
