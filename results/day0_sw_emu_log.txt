@@ -5,5 +5,5 @@ The following output was obtained using software emulation of the Zynq processin
 It is a Day-0 toolchain/software check and is not evidence of execution on a physical ZC702 board.
 
 Hello World
-ZC702 AXI GPIO Reg0 = 0x00000000
+ZC702 AXI GPIO Reg0 = 0xE0000000
 Successfully ran Hello World application
