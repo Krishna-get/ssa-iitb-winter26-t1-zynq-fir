@@ -80,6 +80,85 @@ AXI Response  = XIL_AXI_RESP_OKAY
 ![Week 0 AXI VIP Simulation](docs/images/register_verification_simulation.png)
 
 The `XIL_AXI_RESP_OKAY` response confirms that the AXI transaction completed successfully, with `0x00000000` observed from the GPIO register in simulation.
+
+## Week 1 — FIR Specification & AXI4-Lite Register Interface
+
+Week 1 establishes the FIR accelerator specification and verifies the AXI4-Lite register interface before implementation of the FIR datapath.
+
+### FIR Accelerator Interface
+
+A custom AXI4-Lite FIR accelerator peripheral was created and packaged in Vivado.
+
+- **AXI data width:** 32 bits
+- **AXI address width:** 12 bits
+- **Address aperture:** 4 KB
+- **Base address:** `0x43C0_0000`
+- **High address:** `0x43C0_0FFF`
+
+The Zynq Processing System and AXI Verification IP access the FIR accelerator through AXI SmartConnect.
+
+![Week 1 FIR Accelerator Block Design](docs/images/week1/week1_block_design.png)
+
+### AXI4-Lite Register Map
+
+The corrected and verified register map is:
+
+| Offset | Register | Access |
+| :--- | :--- | :--- |
+| `0x000` | `CTRL` | RW |
+| `0x004` | `LEN` | RW |
+| `0x008` | `STATUS` | RO |
+| `0x00C` | `ID_VER` | RO |
+| `0x010–0x04C` | `COEFF[0..15]` | RW |
+| `0x400–0x7FC` | `DIN[0..255]` | RW |
+| `0x800–0xBFC` | `DOUT[0..255]` | RO |
+
+The complete peripheral occupies a 4 KB address aperture beginning at `0x43C0_0000`.
+
+![Week 1 AXI Address Map](docs/images/week1/week1_address_map.png)
+
+### AXI VIP Verification
+
+The register interface was verified using AXI Verification IP configured as an AXI4-Lite master.
+
+The final simulation produced:
+
+```text
+ID_VER      = 0x54310100
+PASS: ID_VER
+
+LEN         = 0x00000080
+PASS: LEN
+
+COEFF[0]    = 0x00001234
+PASS: COEFF[0] @ 0x010
+
+COEFF[15]   = 0x00005678
+PASS: COEFF[15] @ 0x04C
+
+DIN[0]      = 0x00001111
+PASS: DIN[0]
+
+DOUT[0]     = 0x00000000
+PASS: DOUT[0] reset value
+```
+
+This verifies the complete 12-bit AXI address path and confirms that the coefficient region is correctly mapped from `0x010` through `0x04C`.
+
+![Week 1 AXI VIP Register Verification](docs/images/week1/week1_register_map_verification.png)
+
+### Week 1 RTL
+
+The verified Week-1 RTL and AXI VIP testbench are stored in `rtl/week1/`:
+
+- `fir_accel.v`
+- `fir_accel_slave_lite_v1_0_S00_AXI.v`
+- `week1_fir_axi_tb.sv`
+
+Week 1 therefore establishes the FIR specification, corrected AXI4-Lite register map, packaged custom peripheral, 4 KB address space, and simulation-verified register access.
+
+The FIR computation datapath is implemented in the following stage.
+
 ## Licence
 - **Code, RTL, scripts, and testbenches:** Apache License 2.0 (see `LICENSE`; every source file includes `SPDX-License-Identifier: Apache-2.0`).
 - **Report, specification, and figures:** Creative Commons Attribution 4.0 International (CC BY 4.0).

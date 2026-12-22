@@ -1,4 +1,4 @@
-# T-1 Kernel Definition, AXI4-Lite Register Map & Initial FIR Sketch
+﻿# T-1 Kernel Definition, AXI4-Lite Register Map & Initial FIR Sketch
 
 ## 1. Kernel Definition
 - **Algorithm:** 16-tap causal Finite Impulse Response (FIR) filter operating on blocks of $N$ samples ($1 \le N \le 256$):
@@ -21,9 +21,9 @@
 | `0x004` | `LEN` | RW | `0x0000_0100` | Block sample count $N$ (`1..256`; `0` or `>256` clamps to `256`) |
 | `0x008` | `STATUS` | RO | `0x0000_0000` | `CYCLE_COUNT[31:0]`: `100 MHz` PL clock cycles spent in last run |
 | `0x00C` | `ID_VER` | RO | `0x5431_0100` | Core identifier (`"T1"` v1.0) |
-| `0x040`–`0x07C` | `COEFF[0..15]` | RW | `0x0000_0000` | 16 signed Q1.15 tap weights $h[k]$ at `0x040 + 4*k` (`[15:0]`) |
-| `0x400`–`0x7FC` | `DIN[0..255]` | RW | `0x0000_0000` | 256 signed Q1.15 input samples $x[n]$ at `0x400 + 4*n` (`[15:0]`) |
-| `0x800`–`0xBFC` | `DOUT[0..255]` | RO | `0x0000_0000` | 256 signed Q1.15 output samples $y[n]$ at `0x800 + 4*n` (`[15:0]`) |
+| `0x010-0x04C` | `COEFF[0..15]` | RW | `0x0000_0000` | 16 signed Q1.15 tap weights $h[k]$ at `0x010 + 4*k` (`[15:0]`) |
+| `0x400`â€“`0x7FC` | `DIN[0..255]` | RW | `0x0000_0000` | 256 signed Q1.15 input samples $x[n]$ at `0x400 + 4*n` (`[15:0]`) |
+| `0x800`â€“`0xBFC` | `DOUT[0..255]` | RO | `0x0000_0000` | 256 signed Q1.15 output samples $y[n]$ at `0x800 + 4*n` (`[15:0]`) |
 
 ### Detailed Register Bit Fields
 
@@ -55,7 +55,7 @@
 | `[15:8]` | `MAJOR_VER` | RO | `0x01` | Major revision (`1`). |
 | `[31:16]` | `CORE_TAG` | RO | `0x5431` | ASCII `"T1"` identifier. |
 
-#### `COEFF[0..15]` (`0x040 + 4*k`), `DIN[0..255]` (`0x400 + 4*n`), and `DOUT[0..255]` (`0x800 + 4*n`)
+#### `COEFF[0..15]` (`0x010 + 4*k`), `DIN[0..255]` (`0x400 + 4*n`), and `DOUT[0..255]` (`0x800 + 4*n`)
 | Bits | Name | Access | Reset | Behavior |
 | :--- | :--- | :--- | :--- | :--- |
 | `[15:0]` | `DATA_Q15` | RW (`COEFF`/`DIN`), RO (`DOUT`) | `0x0000` | Signed 16-bit Q1.15 sample or coefficient. Writes to `COEFF` and `DIN` are ignored while `BUSY=1`. |
@@ -64,7 +64,7 @@
 ### Bus & Access Rules
 - **Byte Enables (`WSTRB`):** `WSTRB[0]` gates bits `[7:0]` and `WSTRB[1]` gates bits `[15:8]`; `WSTRB[3:2]` are ignored.
 - **Busy Write Protection:** Writes to `LEN`, `COEFF[0..15]`, and `DIN[0..255]` while `BUSY=1` are dropped without altering registers, while still returning an `OKAY` (`2'b00`) AXI write response so the bus never stalls.
-- **Unmapped Addresses:** Reads to undefined offsets within `0x000`–`0xFFF` return `0x0000_0000` with `OKAY` (`2'b00`); writes return `OKAY` (`2'b00`) with no side effects.
+- **Unmapped Addresses:** Reads to undefined offsets within `0x000`â€“`0xFFF` return `0x0000_0000` with `OKAY` (`2'b00`); writes return `OKAY` (`2'b00`) with no side effects.
 
 ### Standard-Interface Compatibility Statement
 - **Bus Protocol:** Compliant with ARM AMBA 4 AXI4-Lite (`VALID`/`READY` handshakes on `AW`, `W`, `B`, `AR`, and `R` channels; `OKAY` response `2'b00`).
@@ -123,3 +123,4 @@
                                      v
                            AXI4-Lite Readback
 ```
+
