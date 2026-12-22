@@ -158,6 +158,89 @@ The verified Week-1 RTL and AXI VIP testbench are stored in `rtl/week1/`:
 Week 1 therefore establishes the FIR specification, corrected AXI4-Lite register map, packaged custom peripheral, 4 KB address space, and simulation-verified register access.
 
 The FIR computation datapath is implemented in the following stage.
+## Week 2 — FIR Engine RTL & Complete HW Verification
+
+Week 2 implements the functional 16-tap signed Q1.15 FIR engine behind the AXI4-Lite register interface established in Week 1.
+
+### FIR Engine
+
+The hardware processes input samples using 16 programmable coefficients:
+
+`y[n] = Σ h[k] × x[n-k]`, for `k = 0..15`
+
+The implementation includes:
+
+- Signed 16-bit Q1.15 coefficients and samples
+- 36-bit signed accumulation
+- Q1.15 conversion using `(acc + 16384) >>> 15`
+- Saturation to the signed 16-bit range `[-32768, 32767]`
+- Programmable block length up to 256 samples
+- `START`, `BUSY`, and `DONE` control
+- Cycle-count status
+- AXI4-Lite access to coefficient, input, and output memories
+
+### Basic Functional Verification
+
+A deterministic functional test was first used to verify the complete path from AXI register writes through FIR computation to output readback.
+
+The test completed with:
+
+```text
+CTRL    = 0x00000200
+PASS: BUSY=0 DONE=1
+
+DOUT[0] = 0x00002000
+PASS: DOUT[0] = 0.25
+
+DOUT[1] = 0x00001000
+PASS: DOUT[1] = 0.125
+
+STATUS  = 0x00000002
+```
+
+![Week 2 Basic FIR Functional Test](docs/images/week2/week2_basic_fir_test.png)
+
+### Required Five-Vector Verification
+
+The FIR accelerator was then verified using the five vector sets required for the Week-2 hardware deliverable:
+
+| Test | Result |
+| :--- | :---: |
+| Zeros | PASS |
+| Impulse | PASS |
+| Maximum saturation | PASS |
+| Alternating maximum/minimum | PASS |
+| 100 random blocks | PASS |
+
+The 100-random-block test processes 256 input samples per block and compares every hardware output against the self-checking Q1.15 reference calculation.
+
+Final result:
+
+```text
+TEST 1: ZEROS                 PASS
+TEST 2: IMPULSE               PASS
+TEST 3: MAX SATURATION        PASS
+TEST 4: ALTERNATING MAX/MIN   PASS
+
+Random blocks completed: 100 / 100
+TEST 5: 100 RANDOM BLOCKS     PASS
+
+TOTAL ERRORS: 0
+WEEK-2 FIR VERIFICATION: PASS
+```
+
+![Week 2 Five Vector Verification](docs/images/week2/week2_five_vector_verification.png)
+
+### Week 2 HW Deliverables
+
+The Week-2 hardware sources are stored separately in `rtl/week2/`:
+
+- `fir_accel.v`
+- `fir_accel_slave_lite_v1_0_S00_AXI.v`
+- `week2_fir_basic_tb.sv`
+- `week2_fir_vectors_tb.sv`
+
+The Week-2 Member-A hardware deliverable therefore includes the FIR engine RTL, AXI4-Lite slave, and passing simulation verification across all five required vector sets.
 
 ## Licence
 - **Code, RTL, scripts, and testbenches:** Apache License 2.0 (see `LICENSE`; every source file includes `SPDX-License-Identifier: Apache-2.0`).
