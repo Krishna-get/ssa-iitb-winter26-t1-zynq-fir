@@ -36,3 +36,6 @@ __pycache__/
 '@ | Set-Content -Encoding UTF8 .gitignore
 .vscode/
 *.exe
+
+.vscode/
+*.exe

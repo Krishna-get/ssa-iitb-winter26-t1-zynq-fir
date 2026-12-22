@@ -251,9 +251,12 @@ The Week-2 Member-B software deliverables are stored in `sw/` and verified in `r
 - `sw/test_driver.c` — Standalone simulation testbench driving the unmodified `fir_driver.h` across all five required vector sets
 
 Reproduce the Week-2 SW driver tests:
-```bash
+~~~bash
 gcc -O2 -Wall -Wextra sw/test_driver.c -o sw/test_driver.exe
 ./sw/test_driver.exe
+~~~
+
+Result (`results/week2_sw_driver_test.txt`): `ALL TESTS PASSED (failures=0)` across `fir_init`, zeros, impulse, max saturation, alternating max/min, and 100 random blocks (`258` cycles per `256`-sample block).
 
 ## Licence
 - **Code, RTL, scripts, and testbenches:** Apache License 2.0 (see `LICENSE`; every source file includes `SPDX-License-Identifier: Apache-2.0`).
