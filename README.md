@@ -242,6 +242,19 @@ The Week-2 hardware sources are stored separately in `rtl/week2/`:
 
 The Week-2 Member-A hardware deliverable therefore includes the FIR engine RTL, AXI4-Lite slave, and passing simulation verification across all five required vector sets.
 
+### Week 2 SW Deliverables
+
+The Week-2 Member-B software deliverables are stored in `sw/` and verified in `results/week2_sw_driver_test.txt`:
+
+- `sw/fir_ref.h` & `sw/fir_ref.c` — Bit-exact Q1.15 16-tap FIR C reference model (verified against Python golden model in `results/week1_golden_verify.txt`)
+- `sw/fir_driver.h` — Unmodified header-only C driver (`fir_init`, `fir_configure`, `fir_load`, `fir_start`, `fir_wait_done`, `fir_read`, `fir_get_cycles`) supporting both host simulation (`-DFIR_SIM_MODE`) and Zynq Vitis bare-metal (`Xil_Out32`/`Xil_In32`)
+- `sw/test_driver.c` — Standalone simulation testbench driving the unmodified `fir_driver.h` across all five required vector sets
+
+Reproduce the Week-2 SW driver tests:
+```bash
+gcc -O2 -Wall -Wextra sw/test_driver.c -o sw/test_driver.exe
+./sw/test_driver.exe
+
 ## Licence
 - **Code, RTL, scripts, and testbenches:** Apache License 2.0 (see `LICENSE`; every source file includes `SPDX-License-Identifier: Apache-2.0`).
 - **Report, specification, and figures:** Creative Commons Attribution 4.0 International (CC BY 4.0).
