@@ -16,7 +16,7 @@
 #define FIR_REG_LEN             0x004U
 #define FIR_REG_STATUS          0x008U
 #define FIR_REG_ID_VER          0x00CU
-#define FIR_REG_COEFF_BASE      0x040U  /* 0x040 + 4*k, k = 0..15  */
+#define FIR_REG_COEFF_BASE      0x010U  /* 0x040 + 4*k, k = 0..15  */
 #define FIR_REG_DIN_BASE        0x400U  /* 0x400 + 4*n, n = 0..255 */
 #define FIR_REG_DOUT_BASE       0x800U  /* 0x800 + 4*n, n = 0..255 */
 
