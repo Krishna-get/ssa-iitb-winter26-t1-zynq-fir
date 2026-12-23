@@ -28,7 +28,7 @@ This project implements a 16-tap Q1.15 fixed-point FIR filter accelerator in the
 | Speed-up measurement | 100 repeats; compute speed-up >= 3x | Pending board performance measurement | Week 4 |
 | Speed-up explanation | Honest end-to-end speed-up + AXI transaction count | Pending board performance measurement | Week 4 |
 | Resources and power | LUTs, FFs, BRAM, DSPs, and power reported | 1197 LUTs, 1519 FFs, 3 RAMB18, 16 DSP48E1; Vivado estimated power `1.711 W` | Done (Week 3) |
-| Reproducibility | Clean clone rebuilds platform via Tcl script | Pending clean-clone Tcl rebuild verification | Week 3 |
+| Reproducibility | Clean clone rebuilds platform via Tcl script | Clean repository-based Vivado rebuild completed: synthesis + implementation PASS, WNS +1.663 ns, WHS +0.051 ns | Done (Week 3) |
 
 ## Repository Map
 - `docs/` — Frozen AXI4-Lite register map specification, kernel definition, and initial FIR sketch
