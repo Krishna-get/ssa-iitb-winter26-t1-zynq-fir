@@ -22,7 +22,10 @@
 \section{Kernel Definition and Architecture}
 The target workload is a causal 16-tap Finite Impulse Response (FIR) filter operating on blocks of $N=256$ signed Q1.15 samples ($x[n]$) and 16 signed Q1.15 coefficients ($h[k]$), with filter state cleared at each block boundary:
 \begin{equation}
-y[n] = \text{sat}_{16}\!\left(\frac{\sum_{k=0}^{15} h[k]\,x[n-k] + \text{0x4000}}{2^{15}}\right),\quad x[m]=0\text{ for }m<0.
+\begin{aligned}
+y[n] &= \text{sat}_{16}\!\left(\frac{\sum_{k=0}^{15} h[k]\,x[n-k] + \text{0x4000}}{2^{15}}\right), \\
+     &\quad x[m]=0 \text{ for } m<0.
+\end{aligned}
 \end{equation}
 Accumulation uses a 32-bit signed intermediate with round-to-nearest-up (\texttt{0x4000}) and symmetric saturation to $[-32768,\,32767]$.
 
