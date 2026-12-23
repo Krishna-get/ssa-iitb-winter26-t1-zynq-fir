@@ -17,17 +17,18 @@ This project implements a 16-tap Q1.15 fixed-point FIR filter accelerator in the
     vivado -mode batch -source scripts/rebuild.tcl
 
 ## Acceptance Criteria Results
+
 | Metric | Target | Measured Result | Status |
 | :--- | :--- | :--- | :--- |
-| Simulation suite | All 5 vector sets pass (incl. 3+ corner cases) | Pending RTL & xsim | Week 2 |
-| Register map | RTL, driver, and doc agree on all offsets/resets | Frozen in `docs/register_map.md` | Done (Week 1) |
-| Correctness on board | 1000 / 1000 random blocks bit-exact | Pending board run | Week 3–4 |
-| Timing (100 MHz) | Post-impl setup and hold WNS >= 0 ns | Pending synthesis | Week 2–3 |
-| Driver API | Unmodified C driver runs in sim and on board | Pending driver | Week 2 |
-| Speed-up measurement | 100 repeats; compute speed-up >= 3x | Pending board run | Week 4 |
-| Speed-up explanation | Honest end-to-end speed-up + AXI transaction count | Pending board run | Week 4 |
-| Resources and power | LUTs, FFs, BRAM, DSPs, and power reported | Pending synthesis | Week 3 |
-| Reproducibility | Clean clone rebuilds platform via Tcl script | Pending Tcl script | Week 3 |
+| Simulation suite | All 5 vector sets pass (incl. 3+ corner cases) | Zeros, impulse, max saturation, alternating max/min, and 100 random blocks PASS; 0 errors | Done (Week 2) |
+| Register map | RTL, driver, and doc agree on all offsets/resets | Frozen register map verified with 12-bit AXI addressing and 4 KB aperture at `0x43C0_0000` | Done (Week 1) |
+| Correctness on board | 1000 / 1000 random blocks bit-exact | Pending ZC702 board run | Week 3–4 |
+| Timing (100 MHz) | Post-impl setup and hold WNS >= 0 ns | Setup WNS `+2.918 ns`; Hold WHS `+0.045 ns`; TNS/THS `0.000 ns`; 0 failing endpoints | Done (Week 3) |
+| Driver API | Unmodified C driver runs in sim and on board | Unmodified driver simulation tests PASS; physical board verification pending | In Progress |
+| Speed-up measurement | 100 repeats; compute speed-up >= 3x | Pending board performance measurement | Week 4 |
+| Speed-up explanation | Honest end-to-end speed-up + AXI transaction count | Pending board performance measurement | Week 4 |
+| Resources and power | LUTs, FFs, BRAM, DSPs, and power reported | 1197 LUTs, 1519 FFs, 3 RAMB18, 16 DSP48E1; Vivado estimated power `1.711 W` | Done (Week 3) |
+| Reproducibility | Clean clone rebuilds platform via Tcl script | Pending clean-clone Tcl rebuild verification | Week 3 |
 
 ## Repository Map
 - `docs/` — Frozen AXI4-Lite register map specification, kernel definition, and initial FIR sketch
