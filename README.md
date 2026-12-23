@@ -241,6 +241,109 @@ The Week-2 hardware sources are stored separately in `rtl/week2/`:
 - `week2_fir_vectors_tb.sv`
 
 The Week-2 Member-A hardware deliverable therefore includes the FIR engine RTL, AXI4-Lite slave, and passing simulation verification across all five required vector sets.
+## Week 3 — Pipelined FIR Integration, Implementation & Timing Closure
+
+Week 3 integrates the pipelined FIR accelerator with the Zynq-7000 Processing System and verifies the complete implemented hardware design at 100 MHz.
+
+### Pipelined FIR Accelerator
+
+The Week-3 FIR implementation uses a pipelined 16-tap Q1.15 datapath. The design contains 16 parallel multipliers followed by a registered adder tree, rounding, and signed 16-bit saturation.
+
+The accelerator remains accessible through the AXI4-Lite register interface established in the previous stages.
+
+### Zynq System Integration
+
+The custom FIR accelerator was integrated with the Zynq-7000 Processing System through AXI SmartConnect.
+
+The complete implemented system consists of:
+
+- Zynq-7000 Processing System
+- AXI SmartConnect
+- Custom pipelined FIR accelerator
+- Processor-system reset logic
+- 100 MHz PL clock
+
+![Week 3 Zynq FIR Block Design](docs/images/week3/week3_block_design.png)
+
+### AXI Address Mapping
+
+The FIR accelerator occupies a 4 KB AXI4-Lite address region:
+
+- Base address: `0x43C0_0000`
+- Address range: `4 KB`
+- High address: `0x43C0_0FFF`
+
+![Week 3 AXI Address Map](docs/images/week3/week3_address_map.png)
+
+### FPGA Implementation
+
+The complete `design_1_wrapper` was synthesized, placed, and routed for the XC7Z020 device.
+
+The final routed design completed successfully with no unrouted or partially routed nets.
+
+![Week 3 Implemented Device](docs/images/week3/week3_implemented_device.png)
+
+### Resource Utilization
+
+Post-implementation resource utilization includes:
+
+| Resource | Used | Available | Utilization |
+| :--- | ---: | ---: | ---: |
+| Slice LUTs | 1197 | 53200 | 2.25% |
+| Slice Registers | 1519 | 106400 | 1.43% |
+| RAMB18 | 3 | 280 | 1.07% |
+| DSP48E1 | 16 | 220 | 7.27% |
+
+The 16 DSP48E1 blocks correspond to the 16 parallel FIR multipliers.
+
+![Week 3 Resource Utilization](docs/images/week3/week3_utilization.png)
+
+The complete Vivado utilization report is stored in `results/week3/week3_utilization.rpt`.
+
+### 100 MHz Timing Closure
+
+Post-route static timing analysis was performed with the PL clock operating at 100 MHz.
+
+Final timing results:
+
+| Metric | Result | Status |
+| :--- | ---: | :---: |
+| Setup WNS | +2.918 ns | PASS |
+| Setup TNS | 0.000 ns | PASS |
+| Hold WHS | +0.045 ns | PASS |
+| Hold THS | 0.000 ns | PASS |
+| Setup failing endpoints | 0 | PASS |
+| Hold failing endpoints | 0 | PASS |
+
+All user-specified timing constraints are met.
+
+![Week 3 Timing Summary](docs/images/week3/week3_timing_summary.png)
+
+The complete Vivado timing report is stored in `results/week3/week3_timing_summary.rpt`.
+
+### Power Estimate
+
+Vivado post-implementation power analysis reports:
+
+- Total on-chip power: `1.711 W`
+- Power estimate confidence: `Medium`
+
+This value is a Vivado implementation estimate and is not a physical board power measurement.
+
+![Week 3 Power Report](docs/images/week3/week3_power.png)
+
+The complete Vivado power report is stored in `results/week3/week3_power.rpt`.
+
+### Week 3 HW Deliverables
+
+The Week-3 pipelined RTL is stored in `rtl/week3/`:
+
+- `fir_accel.v`
+- `fir_accel_slave_lite_v1_0_S00_AXI.v`
+
+Raw Vivado implementation evidence is stored in `results/week3/`, while screenshots of the block design, address map, utilization, timing, power, and implemented device are stored in `docs/images/week3/`.
+
+Week 3 therefore establishes successful Zynq integration, pipelined FIR implementation, FPGA resource utilization, power estimation, and timing closure at 100 MHz.
 
 ### Week 2 SW Deliverables
 
