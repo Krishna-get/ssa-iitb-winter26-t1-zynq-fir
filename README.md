@@ -241,6 +241,22 @@ The Week-2 hardware sources are stored separately in `rtl/week2/`:
 - `week2_fir_vectors_tb.sv`
 
 The Week-2 Member-A hardware deliverable therefore includes the FIR engine RTL, AXI4-Lite slave, and passing simulation verification across all five required vector sets.
+### Week 2 SW Deliverables
+
+The Week-2 Member-B software deliverables are stored in `sw/` and verified in `results/week2_sw_driver_test.txt`:
+
+- `sw/fir_ref.h` & `sw/fir_ref.c` — Bit-exact Q1.15 16-tap FIR C reference model (verified against Python golden model in `results/week1_golden_verify.txt`)
+- `sw/fir_driver.h` — Unmodified header-only C driver (`fir_init`, `fir_configure`, `fir_load`, `fir_start`, `fir_wait_done`, `fir_read`, `fir_get_cycles`) supporting both host simulation (`-DFIR_SIM_MODE`) and Zynq Vitis bare-metal (`Xil_Out32`/`Xil_In32`)
+- `sw/test_driver.c` — Standalone simulation testbench driving the unmodified `fir_driver.h` across all five required vector sets
+
+Reproduce the Week-2 SW driver tests:
+~~~bash
+gcc -O2 -Wall -Wextra sw/test_driver.c -o sw/test_driver.exe
+./sw/test_driver.exe
+~~~
+
+Result (`results/week2_sw_driver_test.txt`): `ALL TESTS PASSED (failures=0)` across `fir_init`, zeros, impulse, max saturation, alternating max/min, and 100 random blocks (`258` cycles per `256`-sample block).
+
 ## Week 3 — Pipelined FIR Integration, Implementation & Timing Closure
 
 Week 3 integrates the pipelined FIR accelerator with the Zynq-7000 Processing System and verifies the complete implemented hardware design at 100 MHz.
@@ -345,21 +361,6 @@ Raw Vivado implementation evidence is stored in `results/week3/`, while screensh
 
 Week 3 therefore establishes successful Zynq integration, pipelined FIR implementation, FPGA resource utilization, power estimation, and timing closure at 100 MHz.
 
-### Week 2 SW Deliverables
-
-The Week-2 Member-B software deliverables are stored in `sw/` and verified in `results/week2_sw_driver_test.txt`:
-
-- `sw/fir_ref.h` & `sw/fir_ref.c` — Bit-exact Q1.15 16-tap FIR C reference model (verified against Python golden model in `results/week1_golden_verify.txt`)
-- `sw/fir_driver.h` — Unmodified header-only C driver (`fir_init`, `fir_configure`, `fir_load`, `fir_start`, `fir_wait_done`, `fir_read`, `fir_get_cycles`) supporting both host simulation (`-DFIR_SIM_MODE`) and Zynq Vitis bare-metal (`Xil_Out32`/`Xil_In32`)
-- `sw/test_driver.c` — Standalone simulation testbench driving the unmodified `fir_driver.h` across all five required vector sets
-
-Reproduce the Week-2 SW driver tests:
-~~~bash
-gcc -O2 -Wall -Wextra sw/test_driver.c -o sw/test_driver.exe
-./sw/test_driver.exe
-~~~
-
-Result (`results/week2_sw_driver_test.txt`): `ALL TESTS PASSED (failures=0)` across `fir_init`, zeros, impulse, max saturation, alternating max/min, and 100 random blocks (`258` cycles per `256`-sample block).
 
 ## Licence
 - **Code, RTL, scripts, and testbenches:** Apache License 2.0 (see `LICENSE`; every source file includes `SPDX-License-Identifier: Apache-2.0`).
