@@ -1,0 +1,78 @@
+23:07:09 **** Build of configuration Debug for project fir_app ****
+make all 
+C:/Xilinx/Vitis/2020.2/gnuwin/bin/make --no-print-directory pre-build
+a9-linaro-pre-build-step
+' '
+C:/Xilinx/Vitis/2020.2/gnuwin/bin/make --no-print-directory main-build
+'Building file: ../src/vitis_main.c'
+'Invoking: ARM v7 gcc compiler'
+arm-none-eabi-gcc -Wall -O0 -g3 -c -fmessage-length=0 -MT"src/vitis_main.o" -mcpu=cortex-a9 -mfpu=vfpv3 -mfloat-abi=hard -IC:/vitis_ws/fir_platform/export/fir_platform/sw/fir_platform/standalone_domain/bspinclude/include -MMD -MP -MF"src/vitis_main.d" -MT"src/vitis_main.o" -o "src/vitis_main.o" "../src/vitis_main.c"
+In file included from ../src/vitis_main.c:12:
+C:/vitis_ws/fir_platform/export/fir_platform/sw/fir_platform/standalone_domain/bspinclude/include/xtime_l.h:65:9: note: #pragma message: For the sleep routines, Global timer is being used
+   65 | #pragma message ("For the sleep routines, Global timer is being used")
+      |         ^~~~~~~
+../src/vitis_main.c: In function 'main':
+../src/vitis_main.c:104:46: warning: format '%u' expects argument of type 'unsigned int', but argument 2 has type 'uint32_t' {aka 'long unsigned int'} [-Wformat=]
+  104 |             printf("[FAIL] Timeout on block %u\n", b);
+      |                                             ~^     ~
+      |                                              |     |
+      |                                              |     uint32_t {aka long unsigned int}
+      |                                              unsigned int
+      |                                             %lu
+../src/vitis_main.c:114:45: warning: format '%u' expects argument of type 'unsigned int', but argument 2 has type 'uint32_t' {aka 'long unsigned int'} [-Wformat=]
+  114 |                     printf("[MISMATCH] blk=%u n=%u hw=%d sw=%d\n",
+      |                                            ~^
+      |                                             |
+      |                                             unsigned int
+      |                                            %lu
+  115 |                            b, n, y_hw[n], y_sw[n]);
+      |                            ~                 
+      |                            |
+      |                            uint32_t {aka long unsigned int}
+../src/vitis_main.c:114:50: warning: format '%u' expects argument of type 'unsigned int', but argument 3 has type 'uint32_t' {aka 'long unsigned int'} [-Wformat=]
+  114 |                     printf("[MISMATCH] blk=%u n=%u hw=%d sw=%d\n",
+      |                                                 ~^
+      |                                                  |
+      |                                                  unsigned int
+      |                                                 %lu
+  115 |                            b, n, y_hw[n], y_sw[n]);
+      |                               ~                   
+      |                               |
+      |                               uint32_t {aka long unsigned int}
+../src/vitis_main.c:120:36: warning: format '%u' expects argument of type 'unsigned int', but argument 3 has type 'uint32_t' {aka 'long unsigned int'} [-Wformat=]
+  120 |     printf("1000-Block Test : %s (%u mismatches across %u samples)\n",
+      |                                   ~^
+      |                                    |
+      |                                    unsigned int
+      |                                   %lu
+  121 |            (mismatches == 0) ? "PASS (1000/1000 bit-exact)" : "FAIL",
+  122 |            mismatches, NUM_CORRECTNESS_BLOCKS * BLOCK_LEN);
+      |            ~~~~~~~~~~               
+      |            |
+      |            uint32_t {aka long unsigned int}
+../src/vitis_main.c:176:18: warning: format '%u' expects argument of type 'unsigned int', but argument 2 has type 'uint32_t' {aka 'long unsigned int'} [-Wformat=]
+  176 |         printf("%u,%.3f,%.3f,%.0f,%.3f\n",
+      |                 ~^
+      |                  |
+      |                  unsigned int
+      |                 %lu
+  177 |                r, t_sw_us[r], t_hw_comp_us[r], hw_cycles[r], t_hw_e2e_us[r]);
+      |                ~  
+      |                |
+      |                uint32_t {aka long unsigned int}
+'Finished building: ../src/vitis_main.c'
+' '
+'Building target: fir_app.elf'
+'Invoking: ARM v7 gcc linker'
+arm-none-eabi-gcc -mcpu=cortex-a9 -mfpu=vfpv3 -mfloat-abi=hard -Wl,-build-id=none -specs=Xilinx.spec -Wl,-T -Wl,../src/lscript.ld -LC:/vitis_ws/fir_platform/export/fir_platform/sw/fir_platform/standalone_domain/bsplib/lib -o "fir_app.elf"  ./src/vitis_main.o   -lm -Wl,--start-group,-lxil,-lgcc,-lc,--end-group
+'Finished building target: fir_app.elf'
+' '
+'Invoking: ARM v7 Print Size'
+arm-none-eabi-size fir_app.elf  |tee "fir_app.elf.size"
+   text	   data	    bss	    dec	    hex	filename
+  57448	   2556	  27408	  87412	  15574	fir_app.elf
+'Finished building: fir_app.elf.size'
+' '
+
+23:07:12 Build Finished (took 2s.478ms)
+

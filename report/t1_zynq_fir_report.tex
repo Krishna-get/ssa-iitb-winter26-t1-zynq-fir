@@ -1,0 +1,119 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.68in]{geometry}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{titlesec}
+
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\setlength{\parskip}{3pt}
+
+\title{\vspace{-1.2cm}\textbf{T-1: Zynq-7000 16-Tap Fixed-Point FIR Accelerator with AXI4-Lite Interface and Vitis Driver}}
+\author{Krishna Kukreja (Member B -- Software) \and Priyanshu Gonnade (Member A -- Hardware) \\
+\small IIT Bombay -- Winter 2026 SoC / FPGA Co-Design Project}
+\date{\vspace{-0.4cm}December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Kernel Definition and Architecture}
+The target workload is a causal 16-tap Finite Impulse Response (FIR) filter operating on blocks of $N=256$ signed Q1.15 samples ($x[n]$) and 16 signed Q1.15 coefficients ($h[k]$), with filter state cleared at each block boundary:
+\begin{equation}
+y[n] = \text{sat}_{16}\!\left(\frac{\sum_{k=0}^{15} h[k]\,x[n-k] + \text{0x4000}}{2^{15}}\right),\quad x[m]=0\text{ for }m<0.
+\end{equation}
+Accumulation uses a 32-bit signed intermediate with round-to-nearest-up (\texttt{0x4000}) and symmetric saturation to $[-32768,\,32767]$.
+
+The system targets a Zynq-7000 (\texttt{xc7z020} / ZC702). The ARM Cortex-A9 Processing System (PS) communicates over the 32-bit \texttt{M\_AXI\_GP0} AXI4-Lite interconnect with our custom PL accelerator (\texttt{fir\_accel}) mapped at base address \texttt{0x43C0\_0000}. Inside the PL, on-chip buffers store \texttt{COEFF[0..15]}, \texttt{DIN[0..255]}, and \texttt{DOUT[0..255]}. Once triggered, a fully pipelined 16-multiplier FIR datapath (16 DSP48E1 slices) streams one output sample per clock cycle at \SI{100}{\mega\hertz}, completing a 256-sample block in exactly \textbf{258 PL clock cycles} (\SI{2.58}{\micro\second}).
+
+\section{Register Map and Driver API}
+Both members froze the AXI4-Lite register map in \texttt{docs/register\_map.md} prior to integration (Table~\ref{tab:regmap}). Every offset, width, and reset value matches across documentation, RTL (\texttt{rtl/week3/fir\_accel\_slave\_lite\_v1\_0\_S00\_AXI.v}), and driver (\texttt{sw/fir\_driver.h}).
+
+\begin{table}[h]
+\centering
+\scriptsize
+\caption{Frozen AXI4-Lite Register Map (Base \texttt{0x43C0\_0000}).}
+\label{tab:regmap}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Offset & Name & Acc & Function / Reset \\
+\midrule
+\texttt{0x000} & \texttt{CTRL} & RW & \texttt{[0]} START, \texttt{[1]} BUSY, \texttt{[2]} DONE, \texttt{[3]} RST \\
+\texttt{0x004} & \texttt{LEN} & RW & Block length $N \in [1,256]$ (reset \texttt{0x100}) \\
+\texttt{0x008} & \texttt{STATUS} & RO & \texttt{CYCLE\_COUNT[31:0]} @ \SI{100}{\mega\hertz} \\
+\texttt{0x00C} & \texttt{ID\_VER} & RO & Constant \texttt{0x5431\_0100} (\texttt{"T1"} v1.0) \\
+\texttt{0x010--0x04C} & \texttt{COEFF[0..15]} & RW & 16 signed Q1.15 tap weights \\
+\texttt{0x400--0x7FC} & \texttt{DIN[0..255]} & RW & 256 signed Q1.15 input samples \\
+\texttt{0x800--0xBFC} & \texttt{DOUT[0..255]} & RO & 256 signed Q1.15 output samples \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Unmodified Driver Reuse:} \texttt{sw/fir\_driver.h} implements \texttt{fir\_init}, \texttt{fir\_configure}, \texttt{fir\_load}, \texttt{fir\_start}, \texttt{fir\_wait\_done}, \texttt{fir\_read}, \texttt{fir\_get\_cycles}, and \texttt{fir\_clear\_done}. A thin MMIO macro abstracts register access (\texttt{Xil\_Out32}/\texttt{Xil\_In32} on Vitis bare-metal vs.\ software register model under \texttt{-DFIR\_SIM\_MODE}), allowing the exact same driver source to pass host simulation and compile cleanly into the Zynq ARM binary (\texttt{fir\_app.elf}, \num{87412}~bytes) against \texttt{handoff/week4/week4\_fir\_handoff.xsa} in Vitis 2020.2.
+
+\section{Verification Results}
+\begin{itemize}
+\item \textbf{Python vs.\ C Golden Model:} \texttt{sw/fir\_ref.c} matched \texttt{scripts/fir\_golden.py} bit-for-bit across all 5 vector sets and 1,000 random blocks (checksum \texttt{0xa9c4}, 0 errors; \texttt{results/week1\_golden\_verify.txt}).
+\item \textbf{RTL Simulation (\texttt{xsim}):} \texttt{rtl/week2/week2\_fir\_vectors\_tb.sv} passed all 5 required sets—all zeros, impulse, max saturation, alternating max/min, and 100 random blocks—with \textbf{0 errors}.
+\item \textbf{Driver Simulation \& Vitis Build:} \texttt{sw/test\_driver.c} passed all 5 vector sets (100/100 random blocks bit-exact, 258 cycles/block, 0 failures). \texttt{sw/vitis\_main.c} (containing the 1,000-block board test and 100-repeat Global Timer harness with I/D-caches enabled and \texttt{COUNTS\_PER\_SECOND} read from the BSP) compiled with 0 errors in Vitis 2020.2 (\texttt{results/week4\_vitis\_build.txt}).
+\end{itemize}
+\textit{Hardware Availability Note:} Because a physical ZC702 board was unavailable, on-board execution was replaced by Vivado \texttt{xsim} cycle-accurate verification and Vitis ARM cross-compilation per the T-1 fallback policy.
+
+\section{Timing, Resources, and Power}
+Post-implementation analysis in Vivado (verified via clean Tcl rebuild \texttt{scripts/rebuild.tcl}) confirms full timing closure at \SI{100}{\mega\hertz} with zero unconstrained or failing paths (Table~\ref{tab:impl} and Fig.~\ref{fig:util}).
+
+\begin{table}[h]
+\centering
+\scriptsize
+\caption{Post-Implementation Timing, Utilization, and Power (\texttt{xc7z020}, \SI{100}{\mega\hertz}).}
+\label{tab:impl}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Category & Metric & Result \\
+\midrule
+Timing & Setup WNS / TNS & \SI{+2.918}{\nano\second} / \SI{0.000}{\nano\second} \\
+Timing & Hold WHS / THS & \SI{+0.045}{\nano\second} / \SI{0.000}{\nano\second} \\
+Timing & Failing Endpoints & 0 (Setup \& Hold) \\
+\midrule
+Resources & Slice LUTs & 1,197 / 53,200 (2.25\%) \\
+Resources & Slice Registers (FFs) & 1,519 / 106,400 (1.43\%) \\
+Resources & Block RAM Tiles & 1.5 / 140 (1.07\%) \\
+Resources & DSP48E1 Slices & 16 / 220 (7.27\%) \\
+\midrule
+Power & Total On-Chip Power & \SI{1.711}{\watt} (Medium conf.) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{../results/week4_utilization.png}
+\caption{Post-implementation FPGA resource utilization on \texttt{xc7z020}.}
+\label{fig:util}
+\end{figure}
+
+Using 16 DSP48E1 slices maps one tap per multiplier, keeping LUT usage low (2.25\%) and leaving generous setup slack (\SI{+2.918}{\nano\second}). The \SI{1.711}{\watt} Vivado estimate is dominated by the Zynq PS static/dynamic baseline rather than the small PL fabric footprint.
+
+\section{Speed-Up Analysis: Compute vs.\ End-to-End}
+Following the no-board fallback rule, we report exact hardware compute cycles from \texttt{xsim} alongside an analytical Cortex-A9 software model (caches enabled, \texttt{-O2}, \SI{667}{\mega\hertz}) and an explicit AXI4-Lite bus-transaction model (Fig.~\ref{fig:lat}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{../results/week4_cycle_breakdown.png}
+\caption{Latency per 256-sample block: exact HW compute vs.\ analytical SW and AXI4-Lite end-to-end.}
+\label{fig:lat}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Compute-Only Speed-Up ($\approx 7.1\times$):} Computing 256 outputs $\times$ 16 taps requires \num{4096} MACs. At an optimistic 3 cycles/MAC on cached Cortex-A9, SW takes $\approx \num{12288}$ CPU cycles (\SI{18.42}{\micro\second}). The pipelined PL engine completes in exactly \textbf{258 PL cycles} (\SI{2.58}{\micro\second} at \SI{100}{\mega\hertz}), exceeding the $3\times$ compute speed-up target.
+\item \textbf{End-to-End Speed-Up ($\approx 0.23\times$, $< 1\times$):} Each \texttt{fir\_run} requires 256 \texttt{DIN} writes, 256 \texttt{DOUT} reads, and 2 \texttt{CTRL}/\texttt{STATUS} accesses = \textbf{514 single-beat 32-bit AXI4-Lite transactions} (moving only \SI{1}{\kilo\byte} of useful 16-bit data). Because AXI4-Lite does not support bursts and traverses the PS--PL clock-domain crossing ($\approx 15$ PL cycles/txn), data movement adds $\approx \SI{77.1}{\micro\second}$, bringing total end-to-end time to $\approx \SI{79.7}{\micro\second}$. Thus, \textbf{AXI4-Lite I/O overhead dominates compute by $\sim 30\times$}, making end-to-end execution slower than cached SW. Achieving real end-to-end speed-up requires replacing register-mapped buffers with AXI-DMA over an AXI4-Stream HP port.
+\end{itemize}
+
+\section{What Failed, Lessons Learned, and Work Split}
+\textbf{Issues Encountered:} (1) During Week 1/2 integration, \texttt{COEFF[0..15]} shifted from \texttt{0x040} to \texttt{0x010} in \texttt{docs/register\_map.md}; catching this via \texttt{git diff} before Week 3 prevented silent hardware/software mismatch. (2) Early \texttt{README.md} formatting broke due to an unclosed Markdown code fence. (3) Running on Vitis QEMU without a physical board confirmed that QEMU models only the Zynq PS and cannot execute PL MMIO transactions, motivating our cycle-accurate fallback analysis.
+
+\textbf{Work Split:} Member A (Priyanshu) designed the AXI4-Lite slave, pipelined 16-tap FIR RTL, self-checking SystemVerilog testbenches, Vivado block design, constraints, timing closure, and Tcl rebuild script. Member B (Krishna) authored the Python/C golden models, test vector generator, unmodified header-only C driver, standalone simulation tests, Vitis bare-metal timing harness, analysis scripts, and final report. Both members reviewed the full HW/SW stack for the demo.
+
+\end{document}

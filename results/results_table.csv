@@ -1,0 +1,14 @@
+Metric,Value,Units,Notes
+PL Clock Frequency,100.0,MHz,Post-route STA
+Setup WNS,+2.918,ns,0 failing endpoints
+Hold WHS,+0.045,ns,0 failing endpoints
+Total On-Chip Power,1.711,W,Vivado estimate (Medium confidence)
+Slice LUTs,1197 / 53200,%,2.25%
+Slice Registers,1519 / 106400,%,1.43%
+Block RAM Tile,1.5 / 140,%,1.07%
+DSP48E1 Slices,16 / 220,%,7.27%
+HW Compute (xsim),258,PL cycles,2.58 us @ 100 MHz
+SW Reference (Analytical),12288,CPU cycles,18.42 us @ 667 MHz (est. 3 cyc/MAC)
+HW End-to-End (Analytical),7968,PL cycles,79.68 us (514 AXI-Lite txns)
+Compute-Only Speed-up,7.14x,ratio,SW_est / HW_compute
+End-to-End Speed-up,0.23x,ratio,SW_est / HW_e2e (AXI-Lite bound)
