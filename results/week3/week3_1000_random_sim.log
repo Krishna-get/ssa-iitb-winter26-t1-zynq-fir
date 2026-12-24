@@ -1,0 +1,24 @@
+Time resolution is 1 ps
+==============================================
+ WEEK-3 FIR 1000-BLOCK DIRECT RTL REGRESSION
+==============================================
+Random blocks completed: 100 / 1000  passed=100
+Random blocks completed: 200 / 1000  passed=200
+Random blocks completed: 300 / 1000  passed=300
+Random blocks completed: 400 / 1000  passed=400
+Random blocks completed: 500 / 1000  passed=500
+Random blocks completed: 600 / 1000  passed=600
+Random blocks completed: 700 / 1000  passed=700
+Random blocks completed: 800 / 1000  passed=800
+Random blocks completed: 900 / 1000  passed=900
+Random blocks completed: 1000 / 1000  passed=1000
+
+==============================================
+ FINAL RESULT
+==============================================
+Random blocks completed : 1000 / 1000
+Bit-exact blocks passed : 1000 / 1000
+TOTAL ERRORS            : 0
+WEEK-3 1000-BLOCK RTL REGRESSION: PASS
+==============================================
+$finish called at time : 2660145 ns : File "C:/Users/sunit/vivado_practice/t1_week3_random_verify/t1_week3_random_verify.srcs/sim_1/new/week3_fir_1000_random_tb.sv" Line 227

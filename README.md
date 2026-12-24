@@ -1,4 +1,4 @@
-# T-1: Zynq FIR Accelerator with a Vitis Driver
+﻿# T-1: Zynq FIR Accelerator with a Vitis Driver
 
 ## Authors
 - Krishna Kukreja
@@ -29,23 +29,23 @@ python scripts/analyze_results.py
 | Correctness on board | 1000 / 1000 random blocks bit-exact | 1,000-block C/Python golden match (`0xa9c4`, 0 errors); 1,000-block Vitis harness (`sw/vitis_main.c`) compiled cleanly; physical ZC702 unavailable (fallback applied) | Done (Week 4) |
 | Timing (100 MHz) | Post-impl setup and hold WNS >= 0 ns | Setup WNS `+2.918 ns`; Hold WHS `+0.045 ns`; TNS/THS `0.000 ns`; 0 failing endpoints | Done (Week 3) |
 | Driver API | Unmodified C driver runs in sim and on board | Unmodified `sw/fir_driver.h` passes all sim tests (`0` failures) and builds cleanly in Vitis 2020.2 (`fir_app.elf`, `87,412` bytes) | Done (Week 4) |
-| Speed-up measurement | 100 repeats; compute speed-up >= 3x | Exact `xsim` HW compute: `258` PL cycles (`2.58 µs` @ 100 MHz) vs. analytical cached Cortex-A9 SW (`~18.42 µs`) → **`~7.14x`** compute speed-up | Done (Week 4) |
-| Speed-up explanation | Honest end-to-end speed-up + AXI transaction count | `514` single-beat AXI4-Lite txns/block (`~79.68 µs` total) → **`~0.23x`** end-to-end speed-up; AXI-Lite I/O overhead dominates compute by `~30x` | Done (Week 4) |
+| Speed-up measurement | 100 repeats; compute speed-up >= 3x | Exact `xsim` HW compute: `258` PL cycles (`2.58 Âµs` @ 100 MHz) vs. analytical cached Cortex-A9 SW (`~18.42 Âµs`) â†’ **`~7.14x`** compute speed-up | Done (Week 4) |
+| Speed-up explanation | Honest end-to-end speed-up + AXI transaction count | `514` single-beat AXI4-Lite txns/block (`~79.68 Âµs` total) â†’ **`~0.23x`** end-to-end speed-up; AXI-Lite I/O overhead dominates compute by `~30x` | Done (Week 4) |
 | Resources and power | LUTs, FFs, BRAM, DSPs, and power reported | `1,197` LUTs (`2.25%`), `1,519` FFs (`1.43%`), `1.5` BRAM (`1.07%`), `16` DSP48E1 (`7.27%`); Vivado estimated power `1.711 W` | Done (Week 3) |
 | Reproducibility | Clean clone rebuilds platform via Tcl script | Clean repository-based Vivado rebuild completed: synthesis + implementation PASS, WNS `+1.663 ns`, WHS `+0.051 ns` | Done (Week 3) |
 
 ## Repository Map
-- `docs/` — Frozen AXI4-Lite register map specification, kernel definition, and stage screenshots
-- `rtl/` — Synthesizable Verilog RTL for the 16-tap FIR engine and AXI4-Lite slave (`week1/`, `week2/`, `week3/`)
-- `tb/` — Self-checking Verilog testbenches
-- `vectors/` — Deterministic, corner-case, and random Q1.15 test vectors
-- `sw/` — C golden reference (`fir_ref.*`), unmodified driver (`fir_driver.h`), sim testbench (`test_driver.c`), and Vitis bare-metal harness (`vitis_main.c`)
-- `scripts/` — Python golden model (`fir_golden.py`), Week 4 analysis/plotter (`analyze_results.py`), and Vivado Tcl rebuild (`rebuild.tcl`)
-- `handoff/` — Exported Week 4 Vivado hardware handoff (`week4_fir_handoff.xsa`) and bitstream
-- `results/` — Day-0 logs, simulation logs, Vivado reports, Vitis build log, `results_table.csv`, and Week 4 plots
-- `report/` — Final 2-page project report (`t1_zynq_fir_report.pdf` and `.tex` source)
+- `docs/` â€” Frozen AXI4-Lite register map specification, kernel definition, and stage screenshots
+- `rtl/` â€” Synthesizable Verilog RTL for the 16-tap FIR engine and AXI4-Lite slave (`week1/`, `week2/`, `week3/`)
+- `tb/` â€” Self-checking Verilog testbenches
+- `vectors/` â€” Deterministic, corner-case, and random Q1.15 test vectors
+- `sw/` â€” C golden reference (`fir_ref.*`), unmodified driver (`fir_driver.h`), sim testbench (`test_driver.c`), and Vitis bare-metal harness (`vitis_main.c`)
+- `scripts/` â€” Python golden model (`fir_golden.py`), Week 4 analysis/plotter (`analyze_results.py`), and Vivado Tcl rebuild (`rebuild.tcl`)
+- `handoff/` â€” Exported Week 4 Vivado hardware handoff (`week4_fir_handoff.xsa`) and bitstream
+- `results/` â€” Day-0 logs, simulation logs, Vivado reports, Vitis build log, `results_table.csv`, and Week 4 plots
+- `report/` â€” Final 2-page project report (`t1_zynq_fir_report.pdf` and `.tex` source)
 
-## Week 0 — Toolchain & Zynq Bring-up
+## Week 0 â€” Toolchain & Zynq Bring-up
 
 Before starting the FIR accelerator, we completed a basic Zynq-7000 hardware/software bring-up to verify the Vivado and Vitis development flow.
 
@@ -88,7 +88,7 @@ AXI Response  = XIL_AXI_RESP_OKAY
 
 The `XIL_AXI_RESP_OKAY` response confirms that the AXI transaction completed successfully, with `0x00000000` observed from the GPIO register in simulation.
 
-## Week 1 — FIR Specification & AXI4-Lite Register Interface
+## Week 1 â€” FIR Specification & AXI4-Lite Register Interface
 
 Week 1 establishes the FIR accelerator specification and verifies the AXI4-Lite register interface before implementation of the FIR datapath.
 
@@ -116,9 +116,9 @@ The corrected and verified register map is:
 | `0x004` | `LEN` | RW |
 | `0x008` | `STATUS` | RO |
 | `0x00C` | `ID_VER` | RO |
-| `0x010–0x04C` | `COEFF[0..15]` | RW |
-| `0x400–0x7FC` | `DIN[0..255]` | RW |
-| `0x800–0xBFC` | `DOUT[0..255]` | RO |
+| `0x010â€“0x04C` | `COEFF[0..15]` | RW |
+| `0x400â€“0x7FC` | `DIN[0..255]` | RW |
+| `0x800â€“0xBFC` | `DOUT[0..255]` | RO |
 
 The complete peripheral occupies a 4 KB address aperture beginning at `0x43C0_0000`.
 
@@ -164,7 +164,7 @@ The verified Week-1 RTL and AXI VIP testbench are stored in `rtl/week1/`:
 
 Week 1 therefore establishes the FIR specification, corrected AXI4-Lite register map, packaged custom peripheral, 4 KB address space, and simulation-verified register access.
 
-## Week 2 — FIR Engine RTL & Complete HW Verification
+## Week 2 â€” FIR Engine RTL & Complete HW Verification
 
 Week 2 implements the functional 16-tap signed Q1.15 FIR engine behind the AXI4-Lite register interface established in Week 1.
 
@@ -172,7 +172,7 @@ Week 2 implements the functional 16-tap signed Q1.15 FIR engine behind the AXI4-
 
 The hardware processes input samples using 16 programmable coefficients:
 
-`y[n] = Σ h[k] × x[n-k]`, for `k = 0..15`
+`y[n] = Î£ h[k] Ã— x[n-k]`, for `k = 0..15`
 
 The implementation includes:
 
@@ -250,9 +250,9 @@ The Week-2 hardware sources are stored separately in `rtl/week2/`:
 
 The Week-2 Member-B software deliverables are stored in `sw/` and verified in `results/week2_sw_driver_test.txt`:
 
-- `sw/fir_ref.h` & `sw/fir_ref.c` — Bit-exact Q1.15 16-tap FIR C reference model (verified against Python golden model in `results/week1_golden_verify.txt`)
-- `sw/fir_driver.h` — Unmodified header-only C driver (`fir_init`, `fir_configure`, `fir_load`, `fir_start`, `fir_wait_done`, `fir_read`, `fir_get_cycles`) supporting both host simulation (`-DFIR_SIM_MODE`) and Zynq Vitis bare-metal (`Xil_Out32`/`Xil_In32`)
-- `sw/test_driver.c` — Standalone simulation testbench driving the unmodified `fir_driver.h` across all five required vector sets
+- `sw/fir_ref.h` & `sw/fir_ref.c` â€” Bit-exact Q1.15 16-tap FIR C reference model (verified against Python golden model in `results/week1_golden_verify.txt`)
+- `sw/fir_driver.h` â€” Unmodified header-only C driver (`fir_init`, `fir_configure`, `fir_load`, `fir_start`, `fir_wait_done`, `fir_read`, `fir_get_cycles`) supporting both host simulation (`-DFIR_SIM_MODE`) and Zynq Vitis bare-metal (`Xil_Out32`/`Xil_In32`)
+- `sw/test_driver.c` â€” Standalone simulation testbench driving the unmodified `fir_driver.h` across all five required vector sets
 
 Reproduce the Week-2 SW driver tests:
 ```bash
@@ -262,7 +262,7 @@ gcc -O2 -Wall -Wextra sw/test_driver.c -o sw/test_driver.exe
 
 Result (`results/week2_sw_driver_test.txt`): `ALL TESTS PASSED (failures=0)` across `fir_init`, zeros, impulse, max saturation, alternating max/min, and 100 random blocks (`258` cycles per `256`-sample block).
 
-## Week 3 — Pipelined FIR Integration, Implementation & Timing Closure
+## Week 3 â€” Pipelined FIR Integration, Implementation & Timing Closure
 
 Week 3 integrates the pipelined FIR accelerator with the Zynq-7000 Processing System and verifies the complete implemented hardware design at 100 MHz.
 
@@ -340,7 +340,60 @@ The complete Vivado power report is stored in `results/week3/week3_power.rpt`.
 - `scripts/rebuild.tcl`
 - `handoff/week4/week4_fir_handoff.xsa`
 
-## Week 4 — Vitis Bare-Metal Integration, Speed-Up Analysis & Final Report
+### Week 3 — Final Verification and 1000-Block Random Regression
+
+The final pipelined FIR implementation was verified using both AXI VIP integration testing and a large self-checking RTL regression.
+
+#### AXI VIP Integration Verification
+
+Because a physical ZC702 board was not available, AMD AXI Verification IP was used as the permitted simulation fallback to verify the final FIR peripheral through the AXI4-Lite interconnect.
+
+The final Week-3 FIR IP was connected through AXI SmartConnect and mapped at:
+
+`0x43C0_0000 – 0x43C0_0FFF`
+
+Register accesses through AXI VIP successfully verified the final peripheral interface, including `ID_VER`, `LEN`, coefficient memory, input memory, and output memory access.
+
+#### 1000-Block Bit-Exact RTL Regression
+
+A self-checking RTL regression was then performed on the final pipelined FIR datapath.
+
+- Random blocks: **1000**
+- Samples per block: **256**
+- Bit-exact blocks passed: **1000 / 1000**
+- Total errors: **0**
+- Final result: **PASS**
+
+The regression uses the same signed Q1.15 arithmetic, rounding, and saturation behavior as the final RTL implementation and compares every output sample against the testbench golden calculation.
+
+![Week 3 1000-block random regression](docs/images/week3/week3_1000_random_pass.png)
+
+Verification artifacts:
+
+- Testbench: `tb/week3/week3_fir_1000_random_tb.sv`
+- Simulation log: `results/week3/week3_1000_random_sim.log`
+
+> **Board availability note:** A physical ZC702 board was not available for this verification stage. AXI VIP was therefore used to verify the final AXI/register integration. The 1,000-block bit-exact correctness campaign was performed as a direct RTL regression and is not claimed as a physical-board or 1,000-block AXI VIP run.
+
+#### 100 MHz Timing Signoff
+
+The final implemented design meets the 100 MHz timing requirement.
+
+- Clock period: **10.000 ns**
+- Setup WNS: **+1.663 ns**
+- Hold WHS: **+0.051 ns**
+- Failing setup endpoints: **0**
+- Failing hold endpoints: **0**
+- Timing status: **PASS**
+
+Timing and constraint evidence is stored in:
+
+- `constraints/week3_constraints.xdc`
+- `results/week3/week3_check_timing.rpt`
+- `results/week3/week3_timing_signoff.rpt`
+- `results/week3/week3_timing_summary.rpt`
+
+## Week 4 â€” Vitis Bare-Metal Integration, Speed-Up Analysis & Final Report
 
 Week 4 integrates the unmodified C driver with the exported Vivado hardware platform in Vitis 2020.2, analyzes compute-only vs. end-to-end speed-up, and packages the final 2-page project report.
 
@@ -363,9 +416,9 @@ Because a physical ZC702 board was unavailable, we apply the T-1 fallback policy
 
 | Metric | Value | Notes |
 | :--- | ---: | :--- |
-| HW Compute (`xsim` exact) | `2.58 µs` (`258` PL cycles) | 16-tap pipelined engine @ 100 MHz |
-| SW Reference (Cortex-A9 est.) | `18.42 µs` (`12,288` CPU cycles) | 4,096 MACs, caches enabled |
-| HW End-to-End (AXI4-Lite) | `79.68 µs` (`7,968` PL cycles) | Compute + 514 single-beat AXI-Lite txns |
+| HW Compute (`xsim` exact) | `2.58 Âµs` (`258` PL cycles) | 16-tap pipelined engine @ 100 MHz |
+| SW Reference (Cortex-A9 est.) | `18.42 Âµs` (`12,288` CPU cycles) | 4,096 MACs, caches enabled |
+| HW End-to-End (AXI4-Lite) | `79.68 Âµs` (`7,968` PL cycles) | Compute + 514 single-beat AXI-Lite txns |
 | **Compute-Only Speed-up** | **`7.14x`** | Exceeds `3x` target |
 | **End-to-End Speed-up** | **`0.23x`** | AXI4-Lite I/O overhead dominates by `~30x` |
 
@@ -373,10 +426,10 @@ Because a physical ZC702 board was unavailable, we apply the T-1 fallback policy
 ![Week 4 Latency Breakdown](results/week4_cycle_breakdown.png)
 
 ### Week 4 Deliverables
-- `sw/vitis_main.c` — Bare-metal 1,000-block verification and 100-repeat Global Timer benchmark harness
-- `scripts/analyze_results.py` — Generates `results/results_table.csv` and Week 4 plots
-- `results/week4_vitis_build.txt` — Clean Vitis 2020.2 ARM cross-compilation log
-- `report/t1_zynq_fir_report.pdf` — Final 2-page project report (with LaTeX source `report/t1_zynq_fir_report.tex`)
+- `sw/vitis_main.c` â€” Bare-metal 1,000-block verification and 100-repeat Global Timer benchmark harness
+- `scripts/analyze_results.py` â€” Generates `results/results_table.csv` and Week 4 plots
+- `results/week4_vitis_build.txt` â€” Clean Vitis 2020.2 ARM cross-compilation log
+- `report/t1_zynq_fir_report.pdf` â€” Final 2-page project report (with LaTeX source `report/t1_zynq_fir_report.tex`)
 
 ## Licence
 - **Code, RTL, scripts, and testbenches:** Apache License 2.0 (see `LICENSE`; every source file includes `SPDX-License-Identifier: Apache-2.0`).
@@ -388,3 +441,4 @@ Because a physical ZC702 board was unavailable, we apply the T-1 fallback policy
 ## AI Use Statement
 
 AI tools were used as an assistant for understanding technical concepts, debugging tool-flow issues, and discussing possible implementation approaches. AI-generated suggestions are not treated as authoritative project results. Code, specifications, test vectors, register-map decisions, and reported results are reviewed and verified by the team against the project requirements, tool outputs, simulations, and relevant documentation before submission.
+
