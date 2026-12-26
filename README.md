@@ -32,7 +32,7 @@ python scripts/analyze_results.py
 | Speed-up measurement | 100 repeats; compute speed-up >= 3x | Exact `xsim` HW compute: `258` PL cycles (`2.58 µs` @ 100 MHz) vs. analytical cached Cortex-A9 SW (`~18.42 µs`) → **`~7.14x`** compute speed-up | Done (Week 4) |
 | Speed-up explanation | Honest end-to-end speed-up + AXI transaction count | `514` single-beat AXI4-Lite txns/block (`~79.68 µs` total) → **`~0.23x`** end-to-end speed-up; AXI-Lite I/O overhead dominates compute by `~30x` | Done (Week 4) |
 | Resources and power | LUTs, FFs, BRAM, DSPs, and power reported | `1,197` LUTs (`2.25%`), `1,519` FFs (`1.43%`), `1.5` BRAM (`1.07%`), `16` DSP48E1 (`7.27%`); Vivado estimated power `1.711 W` | Done (Week 3) |
-| Reproducibility | Clean clone rebuilds platform via Tcl script | `scripts/rebuild.tcl` clean repository rebuild completed: synthesis + implementation PASS; rebuild WNS `+2.918 ns`, WHS `+0.045 ns`; evidence stored in `results/rebuild/` | Done (Week 3) |
+| Reproducibility | Clean clone rebuilds platform via Tcl script | `scripts/rebuild.tcl` clean rebuild reproduced the implementation results: synthesis + implementation PASS, WNS `+1.663 ns`, WHS `+0.051 ns`, estimated power `1.700 W`; evidence in `results/rebuild/` | Done (Week 3) |
 
 
 ## Repository Map
