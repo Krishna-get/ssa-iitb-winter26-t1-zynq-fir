@@ -10,5 +10,5 @@ DSP48E1 Slices,16 / 220,%,7.27%
 HW Compute (xsim),258,PL cycles,2.58 us @ 100 MHz
 SW Reference (Analytical),12288,CPU cycles,18.42 us @ 667 MHz (est. 3 cyc/MAC)
 HW End-to-End (Analytical),7968,PL cycles,79.68 us (514 AXI-Lite txns)
-Compute-Only Speed-up,7.14x,ratio,SW_est / HW_compute
-End-to-End Speed-up,0.23x,ratio,SW_est / HW_e2e (AXI-Lite bound)
+Estimated Compute-Only Speed-up,7.14x,ratio,SW_est / HW_compute
+Estimated End-to-End Speed-up,0.23x,ratio,SW_est / HW_e2e (AXI-Lite bound)
