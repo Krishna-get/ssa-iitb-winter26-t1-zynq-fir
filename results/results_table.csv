@@ -1,8 +1,8 @@
 Metric,Value,Units,Notes
 PL Clock Frequency,100.0,MHz,Post-route STA
-Setup WNS,+2.918,ns,0 failing endpoints
-Hold WHS,+0.045,ns,0 failing endpoints
-Total On-Chip Power,1.711,W,Vivado estimate (Medium confidence)
+Setup WNS,+1.663,ns,0 failing endpoints
+Hold WHS,+0.051,ns,0 failing endpoints
+Total On-Chip Power,1.700,W,Vivado estimate (Medium confidence)
 Slice LUTs,1197 / 53200,%,2.25%
 Slice Registers,1519 / 106400,%,1.43%
 Block RAM Tile,1.5 / 140,%,1.07%
