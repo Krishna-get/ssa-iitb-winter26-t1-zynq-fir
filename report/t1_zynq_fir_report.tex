@@ -85,8 +85,8 @@ Post-implementation analysis in Vivado (verified via clean Tcl rebuild \texttt{s
 \toprule
 Category & Metric & Result \\
 \midrule
-Timing & Setup WNS / TNS & \SI{+2.918}{\nano\second} / \SI{0.000}{\nano\second} \\
-Timing & Hold WHS / THS & \SI{+0.045}{\nano\second} / \SI{0.000}{\nano\second} \\
+Timing & Setup WNS / TNS & \SI{+1.663}{\nano\second} / \SI{0.000}{\nano\second} \\
+Timing & Hold WHS / THS & \SI{+0.051}{\nano\second} / \SI{0.000}{\nano\second} \\
 Timing & Failing Endpoints & 0 (Setup \& Hold) \\
 \midrule
 Resources & Slice LUTs & 1,197 / 53,200 (2.25\%) \\
@@ -94,7 +94,7 @@ Resources & Slice Registers (FFs) & 1,519 / 106,400 (1.43\%) \\
 Resources & Block RAM Tiles & 1.5 / 140 (1.07\%) \\
 Resources & DSP48E1 Slices & 16 / 220 (7.27\%) \\
 \midrule
-Power & Total On-Chip Power & \SI{1.711}{\watt} (Medium conf.) \\
+Power & Total On-Chip Power & \SI{1.700}{\watt} (Medium conf.) \\
 \bottomrule
 \end{tabular}%
 }
@@ -107,7 +107,7 @@ Power & Total On-Chip Power & \SI{1.711}{\watt} (Medium conf.) \\
 \label{fig:util}
 \end{figure}
 
-Using 16 DSP48E1 slices maps one tap per multiplier, keeping LUT usage low (2.25\%) and leaving generous setup slack (\SI{+2.918}{\nano\second}). The \SI{1.711}{\watt} Vivado estimate is dominated by the Zynq PS static/dynamic baseline rather than the small PL fabric footprint.
+Using 16 DSP48E1 slices maps one tap per multiplier, keeping LUT usage low (2.25\%) and leaving generous setup slack (\SI{+1.663}{\nano\second}). The \SI{1.700}{\watt} Vivado estimate is dominated by the Zynq PS static/dynamic baseline rather than the small PL fabric footprint.
 
 \section{Speed-Up Analysis: Compute vs.\ End-to-End}
 Following the no-board fallback rule, we report exact hardware compute cycles from \texttt{xsim} alongside an analytical Cortex-A9 software model (caches enabled, \texttt{-O2}, \SI{667}{\mega\hertz}) and an explicit AXI4-Lite bus-transaction model (Fig.~\ref{fig:lat}).

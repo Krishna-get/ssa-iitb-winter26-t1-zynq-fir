@@ -22,8 +22,8 @@
 | `0x008` | `STATUS` | RO | `0x0000_0000` | `CYCLE_COUNT[31:0]`: `100 MHz` PL clock cycles spent in last run |
 | `0x00C` | `ID_VER` | RO | `0x5431_0100` | Core identifier (`"T1"` v1.0) |
 | `0x010-0x04C` | `COEFF[0..15]` | RW | `0x0000_0000` | 16 signed Q1.15 tap weights $h[k]$ at `0x010 + 4*k` (`[15:0]`) |
-| `0x400`â€“`0x7FC` | `DIN[0..255]` | RW | `0x0000_0000` | 256 signed Q1.15 input samples $x[n]$ at `0x400 + 4*n` (`[15:0]`) |
-| `0x800`â€“`0xBFC` | `DOUT[0..255]` | RO | `0x0000_0000` | 256 signed Q1.15 output samples $y[n]$ at `0x800 + 4*n` (`[15:0]`) |
+| `0x400`-`0x7FC` | `DIN[0..255]` | RW | `0x0000_0000` | 256 signed Q1.15 input samples $x[n]$ at `0x400 + 4*n` (`[15:0]`) |
+| `0x800`-`0xBFC` | `DOUT[0..255]` | RO | `0x0000_0000` | 256 signed Q1.15 output samples $y[n]$ at `0x800 + 4*n` (`[15:0]`) |
 
 ### Detailed Register Bit Fields
 
@@ -64,7 +64,7 @@
 ### Bus & Access Rules
 - **Byte Enables (`WSTRB`):** `WSTRB[0]` gates bits `[7:0]` and `WSTRB[1]` gates bits `[15:8]`; `WSTRB[3:2]` are ignored.
 - **Busy Write Protection:** Writes to `LEN`, `COEFF[0..15]`, and `DIN[0..255]` while `BUSY=1` are dropped without altering registers, while still returning an `OKAY` (`2'b00`) AXI write response so the bus never stalls.
-- **Unmapped Addresses:** Reads to undefined offsets within `0x000`â€“`0xFFF` return `0x0000_0000` with `OKAY` (`2'b00`); writes return `OKAY` (`2'b00`) with no side effects.
+- **Unmapped Addresses:** Reads to undefined offsets within `0x000`-`0xFFF` return `0x0000_0000` with `OKAY` (`2'b00`); writes return `OKAY` (`2'b00`) with no side effects.
 
 ### Standard-Interface Compatibility Statement
 - **Bus Protocol:** Compliant with ARM AMBA 4 AXI4-Lite (`VALID`/`READY` handshakes on `AW`, `W`, `B`, `AR`, and `R` channels; `OKAY` response `2'b00`).
@@ -124,3 +124,10 @@
                            AXI4-Lite Readback
 ```
 
+## 4. Interface Freeze Sign-Off
+Both team members have reviewed and frozen the kernel definition, Q1.15 quantization rules, and AXI4-Lite register map above, confirming exact agreement across documentation, RTL, and the bare-metal C driver.
+
+| Role | Name | Status | Date |
+| :--- | :--- | :--- | :--- |
+| Member A (Hardware / RTL) | Priyanshu Gonnade | Signed & Frozen | December 2026 |
+| Member B (Software / Driver) | Krishna Kukreja | Signed & Frozen | December 2026 |
